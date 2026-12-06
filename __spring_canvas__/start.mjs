@@ -1,0 +1,10 @@
+import { spawn } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const cwd = path.join(root, "demos", "loaders");
+const bin = path.join(cwd, "node_modules", "astro", "astro.js");
+const port = process.env.PORT || "4321";
+const child = spawn(process.execPath, [bin, "dev", "--port", port, "--host", "127.0.0.1"], { cwd, stdio: "inherit", env: process.env });
+child.on("exit", (c) => process.exit(c ?? 0));
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => child.kill(s));
