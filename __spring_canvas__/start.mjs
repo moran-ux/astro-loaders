@@ -1,10 +1,14 @@
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cwd = path.join(root, "demos", "loaders");
 const bin = path.join(cwd, "node_modules", "astro", "astro.js");
 const port = process.env.PORT || "4321";
-const child = spawn(process.execPath, [bin, "dev", "--port", port, "--host", "127.0.0.1"], { cwd, stdio: "inherit", env: process.env });
+const extra = { YOUTUBE_API_KEY: "preview-placeholder-key", AIRTABLE_BASE: "appPreviewPlaceholder", AIRTABLE_TOKEN: "patPreviewPlaceholder" };
+const envFile = path.join(cwd, ".env");
+if (!fs.existsSync(envFile)) fs.writeFileSync(envFile, Object.entries(extra).map(([k, v]) => k + "=" + v).join("\n") + "\n");
+const child = spawn(process.execPath, [bin, "dev", "--port", port, "--host", "127.0.0.1"], { cwd, stdio: "inherit", env: { ...process.env, ...extra } });
 child.on("exit", (c) => process.exit(c ?? 0));
 for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => child.kill(s));
